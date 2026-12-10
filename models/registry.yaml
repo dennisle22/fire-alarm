@@ -1,0 +1,50 @@
+# Every model the system can run, with the settings it should run at.
+#   firealarm.detect --model <name>        val/val_yolo.py --model <name>
+# conf values are operating thresholds, chosen from the false-positive analysis:
+# a worker's orange hi-vis vest scores 0.27-0.33, real fire scores 0.45+.
+models:
+  yolo11s_bigger_data:        # NOT the default - see notes
+    weights: 04_yolo11s_bigger_data/best.pt
+    backend: yolo
+    imgsz: 640
+    conf: 0.45                # its real operating point
+    deploy: false             # EXCLUDED: calls a hi-vis vest "fire" at 0.70-0.72
+    notes: "BEST mAP (0.4505) and recall, but UNSHIPPABLE: scores a collapsed worker's
+      vest as fire at 0.70-0.72 for 6+ seconds on factory3. Needs retraining with
+      hard negatives before use. Kept for the report and as a retraining base."
+
+  yolo11s_distilled:          # recommended default
+    weights: 03_yolo11s_distilled/best.pt
+    backend: yolo
+    imgsz: 640
+    conf: 0.40
+    notes: "yolo11s distilled from yolo11x teacher. test mAP50 0.3965"
+
+  yolo11s_baseline:
+    weights: 01_yolo11s_baseline/best.pt
+    backend: yolo
+    imgsz: 640
+    conf: 0.40
+    notes: "yolo11s on fire_dataset. test mAP50 0.3089"
+
+  rfdetr_nano:
+    weights: 02_rfdetr_nano_512/best_ema.pth
+    backend: rfdetr
+    rf_variant: RFDETRNano
+    rf_resolution: 512
+    conf: 0.40
+    notes: "RF-DETR Nano @512. test mAP50 0.4911"
+
+  yolo11x_teacher:
+    weights: 00_teacher_yolo11x/best.pt
+    backend: yolo
+    imgsz: 1280
+    conf: 0.40
+    notes: "third-party yolo11x, distillation teacher + auto-labeller. test mAP50 0.6910"
+
+  fireviewer_m:
+    weights: reference/yolo11m_fireviewer_a100.pt
+    backend: yolo
+    imgsz: 1280
+    conf: 0.40
+    notes: "third-party verifier, 0% false positives on clean frames, weak on smoke"

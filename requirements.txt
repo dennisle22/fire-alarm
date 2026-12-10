@@ -1,0 +1,10 @@
+# runtime: the detection system and validators
+ultralytics>=8.4.0
+supervision>=0.32.0
+opencv-python>=4.9.0
+numpy>=1.26
+pillow>=10.0
+pyyaml>=6.0
+torch>=2.2,<2.6          # 2.6+ breaks MPS on macOS 14 (MPSNDArray selector abort)
+torchvision>=0.17
+openai>=1.40

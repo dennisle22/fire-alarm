@@ -1,0 +1,162 @@
+{
+  "model": "yolo11x_teacher",
+  "backend": "yolo",
+  "weights": "/Users/lehuy/workspace/Orbro_assesment/fire_alarm/models/00_teacher_yolo11x/best.pt",
+  "conf": 0.4,
+  "imgsz": 1280,
+  "notes": "third-party yolo11x, distillation teacher + auto-labeller. test mAP50 0.6910",
+  "testset": {
+    "images": 751,
+    "gt_boxes": 1146,
+    "detections": 13246,
+    "metric": "pycocotools",
+    "mAP50": 0.8431,
+    "mAP50_95": -1.0,
+    "mAP75": 0.8399,
+    "max_dets": 300,
+    "per_class": {
+      "smoke": {
+        "AP50": 0.7372,
+        "AP50_95": -1.0
+      },
+      "fire": {
+        "AP50": 0.949,
+        "AP50_95": -1.0
+      }
+    },
+    "operating_point": {
+      "conf": 0.4,
+      "precision": 0.9187,
+      "recall": 0.6012,
+      "tp": 689,
+      "fp": 61,
+      "fn": 457,
+      "per_class": {
+        "smoke": {
+          "precision": 0.6875,
+          "recall": 0.4692
+        },
+        "fire": {
+          "precision": 0.9736,
+          "recall": 0.631
+        }
+      }
+    }
+  },
+  "videos": {
+    "conf": 0.4,
+    "fps": 2.0,
+    "positive": {
+      "factory1": {
+        "onset": 2.0,
+        "alarm_at": 4.0,
+        "alarm_latency": 2.0,
+        "first_detection": 3.0,
+        "latency": 1.0,
+        "in_window_hit": 11,
+        "in_window_frames": 13,
+        "recall": 0.8462,
+        "early_alarms": 0
+      },
+      "factory2": {
+        "onset": 0.0,
+        "alarm_at": 5.0,
+        "alarm_latency": 5.0,
+        "first_detection": 2.5,
+        "latency": 2.5,
+        "in_window_hit": 11,
+        "in_window_frames": 17,
+        "recall": 0.6471,
+        "early_alarms": 0
+      },
+      "factory3": {
+        "onset": 11.5,
+        "alarm_at": 12.5,
+        "alarm_latency": 1.0,
+        "first_detection": 11.5,
+        "latency": 0.0,
+        "in_window_hit": 8,
+        "in_window_frames": 8,
+        "recall": 1.0,
+        "early_alarms": 2
+      },
+      "phone1": {
+        "onset": 0.0,
+        "alarm_at": 1.0001594387755102,
+        "alarm_latency": 1.0,
+        "first_detection": 0.0,
+        "latency": 0.0,
+        "in_window_hit": 90,
+        "in_window_frames": 105,
+        "recall": 0.8571,
+        "early_alarms": 0
+      },
+      "phone2": {
+        "onset": 0.0,
+        "alarm_at": 1.0001439366678662,
+        "alarm_latency": 1.0,
+        "first_detection": 0.0,
+        "latency": 0.0,
+        "in_window_hit": 178,
+        "in_window_frames": 186,
+        "recall": 0.957,
+        "early_alarms": 0
+      },
+      "phone3": {
+        "onset": 0.0,
+        "alarm_at": 3.5005324003650746,
+        "alarm_latency": 3.5,
+        "first_detection": 0.0,
+        "latency": 0.0,
+        "in_window_hit": 172,
+        "in_window_frames": 220,
+        "recall": 0.7818,
+        "early_alarms": 0
+      },
+      "phone4": {
+        "onset": 0.0,
+        "alarm_at": 19.50340909090909,
+        "alarm_latency": 19.5,
+        "first_detection": 0.5000874125874126,
+        "latency": 0.5,
+        "in_window_hit": 16,
+        "in_window_frames": 54,
+        "recall": 0.2963,
+        "early_alarms": 0
+      }
+    },
+    "negative": {
+      "neg_factory": {
+        "frames": 21,
+        "false_alarms": 2,
+        "rate": 0.0952,
+        "max_conf": 0.819
+      },
+      "neg_room1": {
+        "frames": 24,
+        "false_alarms": 1,
+        "rate": 0.0417,
+        "max_conf": 0.634
+      },
+      "neg_room2": {
+        "frames": 23,
+        "false_alarms": 5,
+        "rate": 0.2174,
+        "max_conf": 0.657
+      },
+      "TOTAL": {
+        "frames": 68,
+        "false_alarms": 8,
+        "rate": 0.1176
+      }
+    },
+    "alarm_summary": {
+      "clips": 7,
+      "alarmed": 7,
+      "alarm_rate": 1.0,
+      "median_latency": 2.0,
+      "max_latency": 19.5
+    }
+  },
+  "seconds": 1096.3
+}

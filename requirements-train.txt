@@ -1,0 +1,6 @@
+-r requirements.txt
+# training only - rfdetr pulls transformers and a large dependency tree
+# the [train] extra is REQUIRED: plain `rfdetr` has no pytorch_lightning, and
+# model.train() then raises ImportError after downloading the backbone.
+rfdetr[train]>=1.13.0
+pycocotools>=2.0.7

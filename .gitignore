@@ -1,0 +1,24 @@
+# Weights and data live outside the repo (see models/README.md, dataset/REGISTRY.md)
+*.pt
+*.pth
+*.onnx
+*.mlpackage
+
+dataset/v1_dfire
+dataset/v2_dfire_plus
+dataset/current
+dataset/videos/
+dataset/_coco_cache/
+
+# Run artefacts
+runs/
+.eval_cache/
+*.cache
+training/runs/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+.DS_Store
