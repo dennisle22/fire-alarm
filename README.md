@@ -20,15 +20,30 @@ The repo holds code only. Two archives live outside it:
 
 | archive | size | unpack to |
 |---|---|---|
-| `fire_alarm_models.zip` | 513 MB | `models/` |
-| `fire_alarm_videos.zip` | 129 MB | `dataset/videos/` |
+| `fire_alarm_models.zip` | 505 MB | `models/` |
+| `fire_alarm_videos.zip` | 127 MB | `dataset/videos/` |
+| `fire_alarm_testset.zip` | 277 MB | `dataset/testset/` |
+
+The test set is the 751 images every number in `val/results/` is measured on —
+651 frames from our clips plus 100 D-Fire hard negatives. Its **labels are in
+the repo** (`dataset/test_labels/`, 1,146 boxes, 133 empty), so the annotation
+is reviewable without downloading the images.
 
 Put the share links into `scripts/fetch_assets.sh` (or export `MODELS_URL` and
 `VIDEOS_URL`) and run it. Verify with `python -m firealarm.detect --list-models`
 — no row should say `[MISSING]`.
 
-The training data (D-Fire, Indoor Fire Smoke) is public and not redistributed
-here; `dataset/REGISTRY.md` has the sources and licences.
+Training data (D-Fire, Indoor Fire Smoke) is **not redistributed** — D-Fire's
+third-party images keep their own terms. Download the sources listed in
+`dataset/REGISTRY.md`, then rebuild the splits:
+
+```bash
+python scripts/build_dataset.py --dfire /path/to/D-Fire     # v1: 17,142 / 4,285 / 751
+python scripts/build_bigger_dataset.py                      # v2: + Indoor Fire Smoke
+```
+
+`scripts/` also holds the frame extractor and the auto-labeller used to build
+the test set in the first place.
 
 ## Layout
 

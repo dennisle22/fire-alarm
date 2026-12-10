@@ -6,6 +6,7 @@ cd "$(dirname "$0")/.."
 
 MODELS_URL="${MODELS_URL:-}"      # archive containing models/
 VIDEOS_URL="${VIDEOS_URL:-}"      # archive containing dataset/videos/
+TESTSET_URL="${TESTSET_URL:-}"    # archive containing the 751 test images + labels
 
 fetch() {  # fetch <url> <dest-dir>
   local url="$1" dest="$2" tmp
@@ -24,4 +25,5 @@ fetch() {  # fetch <url> <dest-dir>
 
 fetch "$MODELS_URL" models
 fetch "$VIDEOS_URL" dataset/videos
+fetch "$TESTSET_URL" dataset/testset
 echo "done. verify with: python -m firealarm.detect --list-models"

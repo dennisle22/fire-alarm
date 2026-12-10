@@ -8,6 +8,7 @@ dataset/v1_dfire
 dataset/v2_dfire_plus
 dataset/current
 dataset/videos/
+!dataset/test_labels/
 dataset/_coco_cache/
 
 # Run artefacts
