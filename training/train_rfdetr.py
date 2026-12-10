@@ -22,6 +22,20 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+def require_data(path: Path) -> Path:
+    """Training data is not shipped with the repo - fail with the fix, not a traceback."""
+    if path.exists():
+        return path
+    raise SystemExit(
+        f"no training data at {path}\n"
+        f"  The repo ships no train/val images: D-Fire's third-party images keep\n"
+        f"  their own licence terms. Download the sources in dataset/REGISTRY.md,\n"
+        f"  then build the splits:\n"
+        f"    python scripts/build_dataset.py --dfire /path/to/D-Fire\n"
+        f"    python scripts/build_bigger_dataset.py        # optional v2\n"
+        f"  Or point at your own copy:  --data /path/to/data.yaml")
+
 NAMES = ["smoke", "fire"]          # must match dataset/REGISTRY.md
 
 
@@ -97,6 +111,7 @@ def main(argv=None) -> int:
     ap.add_argument("--coco-only", action="store_true")
     ap.add_argument("--device", default="auto", help="auto | cpu | cuda | mps")
     args = ap.parse_args(argv)
+    args.data = require_data(args.data)
 
     data = args.data.resolve()
     print(f"converting {data} -> {args.coco_dir}")
