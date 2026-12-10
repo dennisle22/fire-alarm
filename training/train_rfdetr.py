@@ -119,6 +119,18 @@ def main(argv=None) -> int:
     if args.coco_only:
         return 0
 
+    import torch
+
+    # RF-DETR cannot train on Apple MPS: it hits an unimplemented bicubic op,
+    # and even where MPS does run, rfdetr returns silently wrong confidences
+    # there (0.07 vs 0.84 on CPU for the same frame). Force CPU on Macs; real
+    # training belongs on CUDA.
+    if torch.backends.mps.is_available():
+        print("note: RF-DETR cannot train on MPS - forcing CPU (slow; use a CUDA box "
+              "for real runs)")
+        torch.backends.mps.is_available = lambda: False
+        torch.backends.mps.is_built = lambda: False
+
     import rfdetr
     try:                       # training needs the [train] extra, inference does not
         import pytorch_lightning  # noqa: F401
