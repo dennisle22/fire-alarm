@@ -24,7 +24,8 @@ Weights and images are not in the repo. `fetch_assets.sh` pulls three archives
 
 | | used for | notes |
 |---|---|---|
-| RTX 3060 12 GB · 20-core CPU · 31.8 GB RAM | **FPS / VRAM / RAM figures** | quote these for deployment |
+| RTX 3060 12 GB · 20-core CPU · 31.8 GB RAM | server-GPU FPS / VRAM / RAM | |
+| Jetson Orin NX | **edge FPS, power, energy** | RF-DETR is not real-time here |
 | Apple M2 Pro 16 GB (macOS 14.5) | accuracy validation | `torch<2.6` — 2.6+ aborts on MPS |
 | Google Colab GPU | training | |
 
@@ -72,12 +73,15 @@ then per-clip alarm latency and false alarms on the 3 fire-free clips.
 
 `--model` takes a registry name or a path (`python -m firealarm.detect --list-models`).
 
-| name | test mAP50 | FPS (3060) | notes |
-|---|---|---|---|
-| `rfdetr_nano` | **0.4915** | 25.2 | most accurate; alarms on 7/7 clips. CPU/CUDA only |
-| `yolo11s_bigger_data` | 0.4505 | — | **not for deployment** — reads a hi-vis vest as fire at 0.72 |
-| `yolo11s_distilled` | 0.3965 | **67.7** | default; distilled from the YOLO11x teacher |
-| `yolo11s_baseline` | 0.3088 | — | plain YOLO11s on D-Fire |
+| name | test mAP50 | FPS 3060 | FPS Orin NX | notes |
+|---|---|---|---|---|
+| `rfdetr_nano` | **0.4915** | 25.2 | 6.4 | most accurate, alarms 7/7. **Not real-time on edge**; CPU/CUDA only |
+| `yolo11s_bigger_data` | 0.4505 | — | 21.0–21.4 | **not for deployment** — reads a hi-vis vest as fire at 0.72 |
+| `yolo11s_distilled` | 0.3965 | **67.7** | **21.0–21.4** | default; best choice on edge |
+| `yolo11s_baseline` | 0.3088 | — | 21.0–21.4 | plain YOLO11s on D-Fire |
+
+FPS "with decode" on Jetson Orin NX; YOLO11s draws 10.6 W at 0.50 J/frame,
+RF-DETR 10.4 W at 1.63 J/frame.
 
 `yolo11x_teacher` and `fireviewer_m` are third-party checkpoints used for
 auto-labelling, not trained here.

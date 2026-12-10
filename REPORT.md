@@ -77,9 +77,22 @@ only way the numbers are comparable.
 | yolo11s_distilled | **67.7** | 42.5 | 14.8 ms | **292 MB** | 1,244 MB | 3.4% |
 | rfdetr_nano | 25.2 | 16.5 | 39.7 ms | 358 MB | 1,451 MB | 9.4% |
 
-Both clear 25 fps on a mid-range GPU; YOLO11s is **2.7× faster at a third of the
-accuracy gap**. Validation ran on an Apple M2 Pro (CPU/MPS); the FPS and memory
-figures above are from the 3060 and are the ones to quote for deployment.
+Both clear 25 fps on a mid-range GPU; YOLO11s is **2.7× faster**.
+
+On edge hardware the gap becomes decisive. **Jetson Orin NX**, same clips:
+
+| model | inference FPS | with decode | GPU load | RAM above idle | power | energy/frame |
+|---|---|---|---|---|---|---|
+| yolo11s (all three variants) | 24.7–25.3 | **21.0–21.4** | 57–61% | ~0.9 GB | 10.6 W | **0.50 J** |
+| rfdetr_nano | 6.8 | **6.4** | 42% | 1.0 GB | 10.4 W | 1.63 J |
+
+**RF-DETR cannot run in real time on the Orin NX** — 6.4 fps end-to-end against
+YOLO11s's 21. It also costs 3.3× the energy per frame at the same wall power,
+because it takes far longer per frame. Peak chip temperature was ~45 °C for
+both, so neither is thermally limited; the limit is throughput.
+
+Validation ran on an Apple M2 Pro (CPU/MPS); the 3060 and Orin NX figures are
+the ones to quote for deployment.
 
 **Before / after improvement** (same architecture, same test set):
 
@@ -127,5 +140,9 @@ reproduces its own *fire* boxes at 640 px (AP50 0.82) far better than its own
   expensive, but a second-stage verifier would allow a lower threshold. An
   optional vision-LLM confirmation layer is implemented (`--use-llm`) and is the
   natural answer to the vest case, which no threshold solves.
-- **Recommendation:** `rfdetr_nano` where accuracy matters and ≥25 fps suffices;
-  `yolo11s_distilled` where throughput or headroom matters.
+- **Recommendation depends on the target.** On a server GPU, `rfdetr_nano` —
+  best accuracy, 7/7 clips, 25 fps is ample for CCTV. On the **Jetson Orin NX,
+  `yolo11s_distilled` is the only viable option**: 21 fps end-to-end versus 6.4,
+  at a third of the energy per frame. The accuracy cost of that choice is
+  0.3965 vs 0.4915 mAP50 and one clip that never alarms (`phone4`), which is
+  the trade I would accept for an edge alarm that keeps up with the stream.
