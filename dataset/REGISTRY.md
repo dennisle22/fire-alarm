@@ -41,6 +41,8 @@ positive (orange vest read as fire at 0.27-0.33).
 
 | source | licence | commercial |
 |---|---|---|
-| D-Fire | CC0 on the compilation; third-party images keep their own terms | check `PublicDataset*` prefixes |
-| Indoor Fire Smoke (Zenodo 15826133) | CC BY 4.0 | yes, with attribution |
+| [D-Fire](https://github.com/gaia-solutions-on-demand/DFireDataset) | CC0 on the compilation; third-party images keep their own terms | check `PublicDataset*` prefixes |
+| [Indoor Fire Smoke](https://zenodo.org/records/15826133) (Zenodo 15826133) | CC BY 4.0 | yes, with attribution |
 | our clips | internal | — |
+
+How to download both and build `v1_dfire` / `v2_dfire_plus`: [DATA.md](../DATA.md).

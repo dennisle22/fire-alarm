@@ -12,6 +12,7 @@ dataset/testset/images/
 dataset/testset/labels/
 !dataset/test_labels/
 dataset/_coco_cache/
+downloads/
 
 # Run artefacts
 runs/

@@ -13,14 +13,23 @@ Two things this has to get right:
 
 Indoor's own train/valid/test are pooled and re-split 80/20 into train/val.
 Images are hard-linked, so this costs ~0 extra bytes.
+
+Usage (from the repo root, after build_dataset.py; see DATA.md):
+  python scripts/build_bigger_dataset.py                 # Indoor from downloads/
+  python scripts/build_bigger_dataset.py --indoor "/path/to/Indoor Fire Smoke"
+
+Writes dataset/v2_dfire_plus and points dataset/current at it.
 """
 from __future__ import annotations
-import argparse, os, random, shutil
+import argparse, os, random, shutil, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent   # repo root
 IMG = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 SWAP = {"0": "1", "1": "0"}          # indoor fire/smoke -> dataset smoke/fire
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_dataset import find_split_root, update_current  # noqa: E402
 
 
 def link(src: Path, dst: Path) -> None:
@@ -39,14 +48,21 @@ def imgs_in(d: Path):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base", type=Path, default=ROOT / "fire_dataset")
-    ap.add_argument("--indoor", type=Path,
-                    default=Path("/Users/lehuy/Downloads/Indoor Fire Smoke"))
-    ap.add_argument("--out", type=Path, default=ROOT / "fire_dataset_big")
+    ap.add_argument("--base", type=Path, default=ROOT / "dataset/v1_dfire",
+                    help="the v1 dataset from build_dataset.py")
+    ap.add_argument("--indoor", type=Path, default=ROOT / "downloads/Indoor Fire Smoke",
+                    help="unzipped Indoor Fire Smoke (holds train/ valid/ test/)")
+    ap.add_argument("--out", type=Path, default=ROOT / "dataset/v2_dfire_plus")
+    ap.add_argument("--no-link", action="store_true",
+                    help="do not point dataset/current at --out")
     ap.add_argument("--train-frac", type=float, default=0.8)
     ap.add_argument("--seed", type=int, default=42)
     a = ap.parse_args()
     rng = random.Random(a.seed)
+    if not (a.base / "data.yaml").exists():
+        raise SystemExit(f"no v1 dataset at {a.base}\n"
+                         f"  build it first:  python scripts/build_dataset.py")
+    a.indoor = find_split_root(a.indoor, ("train",))
 
     for split in ("train", "val", "test"):
         for kind in ("images", "labels"):
@@ -106,7 +122,7 @@ def main() -> int:
         added[split] = n
 
     (a.out / "data.yaml").write_text(
-        f"path: {a.out}\ntrain: train/images\nval: val/images\ntest: test/images\n"
+        f"path: {a.out.resolve()}\ntrain: train/images\nval: val/images\ntest: test/images\n"
         f"nc: 2\nnames: ['smoke', 'fire']\n")
 
     print(f"indoor pooled: {len(pool)} images -> "
@@ -119,6 +135,8 @@ def main() -> int:
         print(f"{split:<7}{base_counts[split]:>8}{added.get(split,0):>9}"
               f"{base_counts[split]+added.get(split,0):>8}")
     print(f"\n{a.out}/data.yaml   (0=smoke, 1=fire)")
+    if not a.no_link:
+        update_current(a.out)
     return 0
 
 

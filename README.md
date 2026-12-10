@@ -88,11 +88,12 @@ auto-labelling, not trained here.
 
 ## Training
 
-Data is not redistributed — download the sources in
-[`dataset/REGISTRY.md`](dataset/REGISTRY.md), then:
+Data is not redistributed. **[`DATA.md`](DATA.md) walks through downloading
+it, building the splits and choosing which one training uses**; in short:
 
 ```bash
-python scripts/build_dataset.py --dfire /path/to/D-Fire   # v1: 17,142/4,285/751
+bash scripts/fetch_training_data.sh                       # Indoor + D-Fire (D-Fire via browser)
+python scripts/build_dataset.py                           # v1: 17,142/4,285/751
 python scripts/build_bigger_dataset.py                    # v2: + Indoor Fire Smoke
 
 python training/train_yolo.py   --model yolo11s --epochs 100
@@ -100,7 +101,9 @@ python training/train_rfdetr.py --variant RFDETRNano --resolution 512
 python training/distill_yolo.py --teacher yolo11x_teacher --student yolo11s
 ```
 
-Notebook versions of all three sit beside them in `training/`.
+Training reads `dataset/current` (the build scripts point it at what they
+built) unless you pass `--data`. Notebook versions of all three sit beside
+them in `training/`.
 
 ## Layout
 
