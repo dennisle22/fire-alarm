@@ -66,7 +66,7 @@ def main(argv=None) -> int:
     detector = spec.build(device=args.device)
 
     report = {"model": spec.name, "weights": str(spec.weights),
-              "backend": "yolo", "imgsz": spec.imgsz}
+              "backend": "yolo", "imgsz": spec.imgsz, "conf": conf}
     if not args.skip_testset:
         report["testset"] = eval_testset(detector, args.data, args.metric_conf, op_conf=conf,
                                      metric=args.metric, max_dets=args.max_dets)

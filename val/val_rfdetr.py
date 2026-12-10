@@ -69,7 +69,8 @@ def main(argv=None) -> int:
     print(f"classes  {detector.names}")
 
     report = {"model": spec.name, "weights": str(spec.weights), "backend": "rfdetr",
-              "rf_variant": spec.rf_variant, "rf_resolution": spec.rf_resolution}
+              "rf_variant": spec.rf_variant, "rf_resolution": spec.rf_resolution,
+              "imgsz": spec.rf_resolution, "conf": conf}
     if not args.skip_testset:
         report["testset"] = eval_testset(detector, args.data, args.metric_conf, op_conf=conf,
                                      metric=args.metric, max_dets=args.max_dets)

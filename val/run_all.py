@@ -73,7 +73,8 @@ def table(reports: list[dict]) -> str:
         op = t.get("operating_point", {})
         il = t.get("image_level", {})
         lines.append(
-            f"| `{r['model']}` | {r['backend']} | {r['conf']} | **{t.get('mAP50', 0):.4f}** | "
+            f"| `{r.get('model','?')}` | {r.get('backend','-')} | {r.get('conf','-')} | "
+            f"**{t.get('mAP50', 0):.4f}** | "
             f"{pc.get('smoke', {}).get('AP50', 0):.4f} | {pc.get('fire', {}).get('AP50', 0):.4f} | "
             f"{op.get('precision', 0):.3f} | {op.get('recall', 0):.3f} | "
             f"{il.get('false_alarm_images', 0)}/{il.get('negative_images', 0)} "
@@ -88,7 +89,7 @@ def table(reports: list[dict]) -> str:
         if not a:
             continue
         early = sum(c.get("early_alarms", 0) for c in v.get("positive", {}).values())
-        lines.append(f"| `{r['model']}` | **{a['alarmed']}/{a['clips']}** | "
+        lines.append(f"| `{r.get('model','?')}` | **{a['alarmed']}/{a['clips']}** | "
                      f"{a['median_latency']}s | {a['max_latency']}s | {early} |")
 
     lines += ["", "## False alarms on the 3 negative clips (68 frames)", "",
@@ -99,7 +100,7 @@ def table(reports: list[dict]) -> str:
         if not tot:
             continue
         worst = max((c.get("max_conf", 0) for k, c in v.items() if k != "TOTAL"), default=0)
-        lines.append(f"| `{r['model']}` | {tot['false_alarms']}/{tot['frames']} | "
+        lines.append(f"| `{r.get('model','?')}` | {tot['false_alarms']}/{tot['frames']} | "
                      f"{tot['rate']:.1%} | {worst or '-'} |")
 
     lines += ["", "## Per-clip alarm time (seconds after onset)", "",
@@ -114,7 +115,7 @@ def table(reports: list[dict]) -> str:
         for c in ("factory1", "factory2", "factory3", "phone1", "phone2", "phone3", "phone4"):
             lat = pos.get(c, {}).get("alarm_latency")
             cells.append("never" if lat is None else f"{lat:+.1f}")
-        lines.append(f"| `{r['model']}` | " + " | ".join(cells) + " |")
+        lines.append(f"| `{r.get('model','?')}` | " + " | ".join(cells) + " |")
     return "\n".join(lines) + "\n"
 
 
@@ -162,7 +163,11 @@ def main(argv=None) -> int:
             print(f"!! {name} failed:\n{traceback.format_exc()}")
 
     md = RESULTS / "COMPARISON.md"
-    md.write_text(table(reports))
+    try:
+        md.write_text(table(reports))
+    except Exception:
+        print(f"!! could not build the table:\n{traceback.format_exc()}")
+        return 1
     print(f"\n{'='*70}\n{table(reports)}\nwrote {md}")
     return 0
 
