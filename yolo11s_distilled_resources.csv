@@ -1,0 +1,30 @@
+﻿model,device,nhom,chi_so,trung_binh,cao_nhat,p95,don_vi,ghi_chu
+yolo11s_distilled,1,RAM,RAM tiến trình eval,1561,1594,,MB,Gồm cả tiến trình con
+yolo11s_distilled,1,RAM,RAM tiến trình eval / tổng RAM máy,4.9,5.0,,%,Tổng RAM máy 31763 MB
+yolo11s_distilled,1,CPU,CPU tiến trình eval / tất cả nhân,48.5,56.3,,%,Trên 20 nhân
+yolo11s_distilled,1,GPU,"GPU sử dụng, tiến trình eval",3.4,26.0,,%,"NVIDIA GeForce RTX 3060, GPU 1; nvidia-smi pmon, theo PID"
+yolo11s_distilled,1,GPU,VRAM tiến trình eval,292,292,,MB,"Từ nvidia-smi, theo PID, gồm CUDA context"
+yolo11s_distilled,1,GPU,VRAM tiến trình eval / tổng VRAM,2.4,2.4,,%,Tổng VRAM 12288 MB
+yolo11s_distilled,1,GPU,"PyTorch cấp phát, đỉnh",,110,,MB,"Tensor thực sự dùng, không gồm CUDA context"
+yolo11s_distilled,1,FPS,Latency ảnh test,18.35,80.15,25.96,ms,746 frame
+yolo11s_distilled,1,FPS,FPS ảnh test,54.49,,38.52,FPS,Cột p95: FPS nếu mọi frame chậm bằng mức p95
+yolo11s_distilled,1,FPS,Latency video,10.97,25.73,16.35,ms,702 frame
+yolo11s_distilled,1,FPS,FPS video,91.12,,61.16,FPS,Cột p95: FPS nếu mọi frame chậm bằng mức p95
+yolo11s_distilled,1,FPS,Latency tất cả,14.78,80.15,23.54,ms,1448 frame
+yolo11s_distilled,1,FPS,FPS tất cả,67.68,,42.49,FPS,Cột p95: FPS nếu mọi frame chậm bằng mức p95
+yolo11s_distilled,1,RAM theo giai đoạn,1. Python + numpy/cv2/supervision (nền),,111,,MB,Đo trước khi nạp PyTorch
+yolo11s_distilled,1,RAM theo giai đoạn,2. Thêm thư viện PyTorch/framework,,327,,MB,Hiệu mốc 2 trừ mốc 1
+yolo11s_distilled,1,RAM theo giai đoạn,3. Thêm trọng số và đối tượng model,,51,,MB,Hiệu mốc 3 trừ mốc 2
+yolo11s_distilled,1,RAM theo giai đoạn,"4. Thêm khi khởi động (CUDA context, cuDNN)",,755,,MB,Hiệu mốc 4 trừ mốc 3
+yolo11s_distilled,1,RAM theo giai đoạn,Model sẵn sàng chạy (tổng 1 đến 4),,1244,,MB,"Gần với RAM cần khi triển khai, chưa gồm camera và luồng xử lý"
+yolo11s_distilled,1,RAM theo giai đoạn,Riêng phần model (2 + 3 + 4),,1133,,MB,Không gồm phần nền Python
+yolo11s_distilled,1,RAM theo giai đoạn,Đỉnh trong lúc eval,,1594,,MB,Lấy số cao hơn giữa lấy mẫu và đỉnh của hệ điều hành
+yolo11s_distilled,1,RAM theo giai đoạn,Phần thêm do eval (đỉnh trừ model sẵn sàng),,350,,MB,"Ảnh, kết quả lưu lại, tính mAP; khi triển khai không có"
+yolo11s_distilled,1,VRAM theo giai đoạn,Sau khi nạp model,,0,,MB,Model có thể chưa lên GPU cho tới lần chạy đầu
+yolo11s_distilled,1,VRAM theo giai đoạn,Model sẵn sàng chạy,,290,,MB,Gồm CUDA context; gần với VRAM cần khi triển khai
+yolo11s_distilled,1,VRAM theo giai đoạn,Đỉnh trong lúc eval,,292,,MB,
+yolo11s_distilled,1,VRAM theo giai đoạn,Phần thêm do eval,,2,,MB,Đỉnh trừ model sẵn sàng
+yolo11s_distilled,1,Bối cảnh máy,RAM toàn hệ thống,27.0,27.2,,%,"Gồm cả các chương trình khác, không phải chi phí của eval"
+yolo11s_distilled,1,Bối cảnh máy,CPU toàn hệ thống,57.1,64.6,,%,"Gồm cả các chương trình khác, không phải chi phí của eval"
+yolo11s_distilled,1,Bối cảnh máy,"GPU sử dụng, cả card",4.3,46.0,,%,Gồm cả các chương trình khác trên cùng card
+yolo11s_distilled,1,Bối cảnh máy,VRAM cả card / tổng VRAM,2.6,2.6,,%,"315 MB trên 12288 MB, gồm cả các chương trình khác"

@@ -93,17 +93,11 @@ python val/val_yolo.py   --model yolo11s_distilled
 python val/val_rfdetr.py --model rfdetr_nano
 ```
 
-Both print two sections and write `val/results/<model>.json`:
-
-**TEST SET** — mAP against labelled frames. Both families share one metric
-implementation (`val/common.py`), which is the only way YOLO and RF-DETR
+Both write `val/results/<model>.json` and print two sections: **test-set** mAP
+plus precision/recall at the operating confidence, and **videos** — alarm
+latency after onset, clips alarmed, and false alarms on the negative clips.
+Both model families share one metric implementation (`val/common.py`) so the
 numbers are comparable.
-
-**VIDEOS** — what actually decides deployability: detection **latency** after
-the fire starts, **in-window recall**, and **false alarms** on the three
-negative clips. mAP and this section disagree about severity because they
-answer different questions — mAP punishes box geometry, the alarm only asks
-"did it fire during the event".
 
 ## Training
 
@@ -116,34 +110,23 @@ python training/train_rfdetr.py  --variant RFDETRNano --resolution 512
 python training/distill_yolo.py  --teacher yolo11x_teacher --student yolo11s
 ```
 
-Notes worth keeping: `close_mosaic=10` because mosaic mangles smoke shapes;
-`degrees=0` because the cameras are fixed; RF-DETR resolution must be divisible
-by 32 and it converges far more slowly than YOLO — judge it only after its
-epochs. `distill_yolo.py --probe-teacher` validates the teacher before you
-spend the GPU hours, because distillation cannot transfer what the teacher
-lacks.
+Defaults tuned for this data: `close_mosaic=10` (mosaic distorts smoke),
+`degrees=0` (fixed cameras). RF-DETR resolution must be divisible by 32 and
+converges far more slowly than YOLO. `distill_yolo.py --probe-teacher` checks
+the teacher before you spend GPU hours.
 
-## Known failure modes
+## Limitations
 
-**More data made the vest confusion worse, not better.** `yolo11s_bigger_data`
-has the best YOLO mAP (0.4505) and nearly doubles phone recall, but it scores a
-collapsed worker's hi-vis vest as `fire` at **0.70–0.72**, sustained for 6+
-seconds of `factory3`'s pre-ignition footage. No threshold separates that from
-real fire, so it is excluded from deployment until retrained with hard
-negatives. The extra indoor data added people to the training distribution
-without teaching the person/fire distinction.
-
-**Orange hi-vis vests read as fire** at 0.27–0.33 — 11 false alarms across 21
-frames of `neg_factory.mp4`, all boxed on a collapsed worker's vest. The 0.40
-threshold separates them cleanly today, but training data containing industrial
-workwear is the real fix; D-Fire is outdoor wildfire imagery and contains
-almost none.
-
-**Phone / close-range footage is weak** — 2–28% recall versus 53–100% on fixed
-CCTV. Fixed-camera deployments are close to usable; handheld is not.
-
-**Thin smoulder smoke is missed** — `phone4` is 54 frames of it and every model
-tried, including the auto-labeller, returns almost nothing.
+- **`yolo11s_bigger_data` is excluded from deployment** (`deploy: false`). Best
+  YOLO mAP, but it scores a hi-vis vest as `fire` at 0.70–0.72 — no threshold
+  separates that from real fire. Needs retraining with hard negatives.
+- **Hi-vis vests can read as fire** on other models too, at 0.27–0.33. The 0.40
+  default threshold filters them.
+- **Handheld / close-range footage is weak**: 2–28% recall versus 53–100% on
+  fixed CCTV.
+- **Thin smoulder smoke is missed** by every model tried (`phone4`).
+- **RF-DETR is CPU-only.** It returns silently wrong results on Apple MPS, so
+  the code forces CPU; train it on CUDA.
 
 ## Tests
 
