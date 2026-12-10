@@ -1,132 +1,124 @@
 # Fire & Smoke Detection
 
 Detects fire and smoke in a video file, a camera, or an RTSP stream, and raises
-an alarm only once a detection has held for several consecutive frames.
+an alarm only after a detection has held for several consecutive frames.
+
+Report: [`REPORT.md`](REPORT.md) · Sources: [`CITATIONS.md`](CITATIONS.md) ·
+Measured results: [`val/results/COMPARISON.md`](val/results/COMPARISON.md)
+
+## Install
 
 ```bash
-pip install -r requirements.txt
-
-# weights and clips are not in the repo (too large) - see below
-bash scripts/fetch_assets.sh
-
-python -m firealarm.detect --source dataset/videos/factory3.mp4
-python -m firealarm.detect --source 0 --model rfdetr_nano
-python -m firealarm.detect --list-models
+git clone https://github.com/dennisle22/fire-alarm.git
+cd fire-alarm
+pip install -r requirements.txt        # add -r requirements-train.txt to train
+bash scripts/fetch_assets.sh           # 905 MB of weights, clips and test images
+python -m firealarm.detect --list-models   # verify: no [MISSING] rows
 ```
 
-## Getting the weights and clips
+Weights and images are not in the repo. `fetch_assets.sh` pulls three archives
+(`models/` 505 MB, `dataset/videos/` 127 MB, `dataset/testset/` 277 MB); set
+`MODELS_URL`, `VIDEOS_URL`, `TESTSET_URL` to use your own mirrors.
 
-The repo holds code only. Two archives live outside it:
+## Environment
 
-| archive | size | unpack to |
+| | used for | notes |
 |---|---|---|
-| `fire_alarm_models.zip` | 505 MB | `models/` |
-| `fire_alarm_videos.zip` | 127 MB | `dataset/videos/` |
-| `fire_alarm_testset.zip` | 277 MB | `dataset/testset/` |
+| RTX 3060 12 GB · 20-core CPU · 31.8 GB RAM | **FPS / VRAM / RAM figures** | quote these for deployment |
+| Apple M2 Pro 16 GB (macOS 14.5) | accuracy validation | `torch<2.6` — 2.6+ aborts on MPS |
+| Google Colab GPU | training | |
 
-The test set is the 751 images every number in `val/results/` is measured on —
-651 frames from our clips plus 100 D-Fire hard negatives. Its **labels are in
-the repo** (`dataset/test_labels/`, 1,146 boxes, 133 empty), so the annotation
-is reviewable without downloading the images.
+Python 3.11, PyTorch 2.5.1, Ultralytics 8.4.227, RF-DETR 1.13.0.
+**RF-DETR runs on CPU or CUDA only** — it returns silently wrong results on
+Apple MPS, so the code forces CPU there.
 
-Put the share links into `scripts/fetch_assets.sh` (or export `MODELS_URL` and
-`VIDEOS_URL`) and run it. Verify with `python -m firealarm.detect --list-models`
-— no row should say `[MISSING]`.
-
-Training data (D-Fire, Indoor Fire Smoke) is **not redistributed** — D-Fire's
-third-party images keep their own terms. Download the sources listed in
-`dataset/REGISTRY.md`, then rebuild the splits:
+## Run
 
 ```bash
-python scripts/build_dataset.py --dfire /path/to/D-Fire     # v1: 17,142 / 4,285 / 751
-python scripts/build_bigger_dataset.py                      # v2: + Indoor Fire Smoke
+python -m firealarm.detect --source dataset/videos/factory3.mp4
+python -m firealarm.detect --source 0 --no-show --jsonl alerts.jsonl
+python -m firealarm.detect --source rtsp://cam/stream --webhook http://host/alert
+python -m firealarm.detect --source clip.mp4 --model rfdetr_nano --save out.mp4
 ```
 
-`scripts/` also holds the frame extractor and the auto-labeller used to build
-the test set in the first place.
+An alarm fires after `--consecutive` frames (3) above `--conf`, holds for
+`--cooldown` seconds (30) without repeating, and clears after `--clear-after`
+quiet frames (5). Smoke and fire are tracked independently. Alerts go to the
+console, plus optional `--jsonl` / `--webhook`.
+
+`--use-llm` (with `OPENAI_API_KEY`) asks a vision model to confirm an alarm
+before it fires — called only on alarm, and fails *open* so an API error never
+silences a fire.
+
+## Reproducing the measurements
+
+```bash
+python val/val_yolo.py   --model yolo11s_distilled     # one YOLO model
+python val/val_rfdetr.py --model rfdetr_nano           # RF-DETR
+python val/run_all.py --exclude yolo11x_teacher fireviewer_m   # the report's table
+```
+
+Each writes `val/results/<model>.json`; `run_all.py` regenerates
+`val/results/COMPARISON.md`. Both families share one metric implementation
+(`val/common.py`) so the numbers are comparable. Defaults: COCOeval with
+`max_dets=300`, `--metric-conf 0.001` for mAP, each model's registry `conf` as
+the operating point.
+
+Printed per model: test-set mAP50 and per-class AP, precision/recall at the
+operating confidence, image-level false alarms over the 133 empty test images,
+then per-clip alarm latency and false alarms on the 3 fire-free clips.
+
+## Models
+
+`--model` takes a registry name or a path (`python -m firealarm.detect --list-models`).
+
+| name | test mAP50 | FPS (3060) | notes |
+|---|---|---|---|
+| `rfdetr_nano` | **0.4915** | 25.2 | most accurate; alarms on 7/7 clips. CPU/CUDA only |
+| `yolo11s_bigger_data` | 0.4505 | — | **not for deployment** — reads a hi-vis vest as fire at 0.72 |
+| `yolo11s_distilled` | 0.3965 | **67.7** | default; distilled from the YOLO11x teacher |
+| `yolo11s_baseline` | 0.3088 | — | plain YOLO11s on D-Fire |
+
+`yolo11x_teacher` and `fireviewer_m` are third-party checkpoints used for
+auto-labelling, not trained here.
+
+## Training
+
+Data is not redistributed — download the sources in
+[`dataset/REGISTRY.md`](dataset/REGISTRY.md), then:
+
+```bash
+python scripts/build_dataset.py --dfire /path/to/D-Fire   # v1: 17,142/4,285/751
+python scripts/build_bigger_dataset.py                    # v2: + Indoor Fire Smoke
+
+python training/train_yolo.py   --model yolo11s --epochs 100
+python training/train_rfdetr.py --variant RFDETRNano --resolution 512
+python training/distill_yolo.py --teacher yolo11x_teacher --student yolo11s
+```
+
+Notebook versions of all three sit beside them in `training/`.
 
 ## Layout
 
 ```
-firealarm/        the system        detect.py (CLI) · alerting.py · backends.py · registry.py
-models/           every experiment  registry.yaml names them; weights alongside
-dataset/          versioned data    current -> v2_dfire_plus; videos/ holds the clips
-training/         .py + .ipynb      train_yolo · train_rfdetr · distill_yolo
-val/              validation        val_yolo.py · val_rfdetr.py (shared metric in common.py)
-tests/            unit tests        the alert state machine
+firealarm/     detect.py (CLI) · alerting.py · backends.py · registry.py · llm_review.py
+models/        registry.yaml names every checkpoint; weights fetched separately
+dataset/       REGISTRY.md (versions, licences) · test_labels/ · videos/ · testset/
+scripts/       fetch_assets · extract frames · auto-label · build datasets
+training/      train_yolo · train_rfdetr · distill_yolo   (.py and .ipynb each)
+val/           val_yolo.py · val_rfdetr.py · run_all.py · common.py · results/
+tests/         alert state machine
 ```
-
-## The alarm rule
-
-A single frame with a box is not an alarm. The defaults come from measurement,
-not taste:
-
-| knob | default | why |
-|---|---|---|
-| `--conf` | **0.40** (per model) | the vest false positive sets the floor: it scores 0.27–0.33 on the default model, real fire 0.45+ |
-| `--consecutive` | **3** | detectors flicker; three frames in a row is a real event |
-| `--clear-after` | 5 | quiet frames before the alarm drops |
-| `--cooldown` | 30 s | hold the alarm without re-notifying every frame |
-
-Classes are tracked independently, so smoke can alarm while fire has not.
-Alerts go to the console, and optionally to `--jsonl FILE` or `--webhook URL`.
-
-## Models
-
-`--model` takes a registry name or a path. `python -m firealarm.detect --list-models`
-
-| name | test mAP50 | notes |
-|---|---|---|
-| `yolo11s_distilled` | 0.3965 | **default.** 9.4M params, distilled from the yolo11x teacher |
-| `rfdetr_nano` | **0.4911** | best mAP; slower, needs the `rfdetr` package |
-| `yolo11s_bigger_data` | 0.4505 | best YOLO mAP but **not shippable** — see Known failure modes |
-| `yolo11s_baseline` | 0.3089 | plain yolo11s on D-Fire |
-| `yolo11x_teacher` | 0.6910 | third-party, 56.8M params. Auto-labelling and distillation teacher |
-| `fireviewer_m` | — | third-party verifier: 0% false positives, weak on smoke |
-
-All test numbers are the same held-out 751 frames (see `dataset/REGISTRY.md`).
-
-## Validation
-
-```bash
-python val/val_yolo.py   --model yolo11s_distilled
-python val/val_rfdetr.py --model rfdetr_nano
-```
-
-Both write `val/results/<model>.json` and print two sections: **test-set** mAP
-plus precision/recall at the operating confidence, and **videos** — alarm
-latency after onset, clips alarmed, and false alarms on the negative clips.
-Both model families share one metric implementation (`val/common.py`) so the
-numbers are comparable.
-
-## Training
-
-Python scripts for unattended runs, notebooks for interactive work. Both forms
-of all three live in `training/`.
-
-```bash
-python training/train_yolo.py    --model yolo11s --epochs 100
-python training/train_rfdetr.py  --variant RFDETRNano --resolution 512
-python training/distill_yolo.py  --teacher yolo11x_teacher --student yolo11s
-```
-
-Defaults tuned for this data: `close_mosaic=10` (mosaic distorts smoke),
-`degrees=0` (fixed cameras). RF-DETR resolution must be divisible by 32 and
-converges far more slowly than YOLO. `distill_yolo.py --probe-teacher` checks
-the teacher before you spend GPU hours.
 
 ## Limitations
 
-- **`yolo11s_bigger_data` is excluded from deployment** (`deploy: false`). Best
-  YOLO mAP, but it scores a hi-vis vest as `fire` at 0.70–0.72 — no threshold
-  separates that from real fire. Needs retraining with hard negatives.
-- **Hi-vis vests can read as fire** on other models too, at 0.27–0.33. The 0.40
-  default threshold filters them.
-- **Handheld / close-range footage is weak**: 2–28% recall versus 53–100% on
-  fixed CCTV.
-- **Thin smoulder smoke is missed** by every model tried (`phone4`).
-- **RF-DETR is CPU-only.** It returns silently wrong results on Apple MPS, so
-  the code forces CPU; train it on CUDA.
+- **`yolo11s_bigger_data` is excluded** (`deploy: false`): best YOLO mAP, but it
+  scores a hi-vis vest as `fire` at 0.70–0.72 and alarms before ignition.
+- **Hi-vis vests can read as fire** on other models at 0.27–0.33; the 0.40
+  threshold plus 3-frame confirmation filters them.
+- **Handheld footage is weak**: 2–28% frame recall versus 53–100% on fixed CCTV.
+- **Thin smoulder smoke is missed** by every YOLO variant (`phone4`).
+- **Evaluation is 7 fire scenes** — treat per-image mAP accordingly.
 
 ## Tests
 
