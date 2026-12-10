@@ -158,13 +158,14 @@ def _coco_map(preds, targets, sizes, max_dets: int = 300) -> dict:
 
 
 def eval_testset(detector, data_yaml: Path, metric_conf: float, op_conf: float = 0.40,
-                 metric: str = "pycocotools", max_dets: int = 300) -> dict:
-    print(f"\n{'='*66}\nTEST SET  ({data_yaml})")
+                 metric: str = "pycocotools", max_dets: int = 300,
+                 split: str = "test") -> dict:
+    print(f"\n{'='*66}\n{split.upper()} SET  ({data_yaml})")
     if not data_yaml.exists():
         print(f"  missing {data_yaml} - skipped")
         return {}
     cfg = yaml.safe_load(data_yaml.read_text())
-    img_dir = Path(cfg["path"]) / cfg.get("test", "test/images")
+    img_dir = Path(cfg["path"]) / cfg.get(split, f"{split}/images")
     lbl_dir = Path(str(img_dir).replace("/images", "/labels"))
     images = sorted(p for p in img_dir.iterdir() if p.suffix.lower() in {".jpg", ".jpeg", ".png"})
 

@@ -62,13 +62,22 @@ def resolve_weights(name: str) -> Path:
 
 
 def probe_teacher(teacher: Path, data: Path, imgsz: int, device) -> dict:
-    """Validate the teacher on OUR data. Sets the ceiling for the student."""
-    from ultralytics import YOLO
-    print(f"\n--- teacher zero-shot on {data} ---")
-    r = YOLO(str(teacher)).val(data=str(data), split="val", imgsz=imgsz,
-                               device=device, plots=False, verbose=False)
-    out = {"teacher_mAP50": round(float(r.box.map50), 4),
-           "teacher_mAP50_95": round(float(r.box.map), 4)}
+    """Validate the teacher on OUR data. Sets the ceiling for the student.
+
+    This goes through firealarm's detector wrapper, not ultralytics .val(), on
+    purpose: checkpoints disagree about class order (the yolo11x teacher is
+    0=Fire,1=Smoke while the datasets are 0=smoke,1=fire). Scored without
+    remapping, a perfectly good teacher reports ~0.001 mAP and this check would
+    tell you to abandon a run that was fine.
+    """
+    from firealarm.backends import load_detector
+    from val.common import eval_testset
+
+    print(f"\n--- teacher zero-shot on {data} (val split) ---")
+    det = load_detector(teacher, "auto", imgsz=imgsz, device=str(device))
+    m = eval_testset(det, data, metric_conf=0.001, op_conf=0.40, split="val")
+    out = {"teacher_mAP50": m.get("mAP50", 0.0),
+           "teacher_mAP50_95": m.get("mAP50_95", 0.0)}
     print(f"  teacher mAP50 {out['teacher_mAP50']:.4f}  "
           f"mAP50-95 {out['teacher_mAP50_95']:.4f}")
     print("  (a teacher below the student baseline will not help - stop here if so)")
