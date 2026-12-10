@@ -21,6 +21,12 @@ import traceback
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def default_data() -> Path:
+    """Full dataset if it is present, otherwise the downloaded test-only set."""
+    full = ROOT / "dataset/current/data.yaml"
+    return full if full.exists() else ROOT / "dataset/testset/data.yaml"
 sys.path.insert(0, str(ROOT))
 
 from firealarm.registry import load_registry           # noqa: E402
@@ -118,7 +124,7 @@ def main(argv=None) -> int:
     ap.add_argument("--only", nargs="*", default=None)
     ap.add_argument("--exclude", nargs="*", default=[],
                     help="omit these from the comparison table")
-    ap.add_argument("--data", type=Path, default=ROOT / "dataset/current/data.yaml")
+    ap.add_argument("--data", type=Path, default=None)
     ap.add_argument("--videos", type=Path, default=ROOT / "dataset/videos")
     ap.add_argument("--metric", default="pycocotools", choices=["pycocotools", "supervision"])
     ap.add_argument("--max-dets", type=int, default=300)
@@ -129,6 +135,7 @@ def main(argv=None) -> int:
     ap.add_argument("--skip-testset", action="store_true")
     ap.add_argument("--force", action="store_true", help="re-run models that already have results")
     args = ap.parse_args(argv)
+    args.data = args.data or default_data()
 
     RESULTS.mkdir(parents=True, exist_ok=True)
     reg = load_registry()

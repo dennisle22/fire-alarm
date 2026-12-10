@@ -1,0 +1,9 @@
+# The held-out test set: 651 frames from our clips + 100 D-Fire hard negatives.
+# Images arrive via scripts/fetch_assets.sh; labels are tracked in the repo.
+# Paths are relative to the repo root, so run the validators from there.
+path: dataset/testset
+train: images      # test-only set; train/val point here so the file stays valid
+val: images
+test: images
+nc: 2
+names: ['smoke', 'fire']

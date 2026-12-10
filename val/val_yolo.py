@@ -24,11 +24,17 @@ from val.common import eval_testset, eval_videos, write_report   # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def default_data() -> Path:
+    """Full dataset if it is present, otherwise the downloaded test-only set."""
+    full = ROOT / "dataset/current/data.yaml"
+    return full if full.exists() else ROOT / "dataset/testset/data.yaml"
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", default="yolo11s_distilled", help="registry name or .pt path")
-    ap.add_argument("--data", type=Path, default=ROOT / "dataset/current/data.yaml")
+    ap.add_argument("--data", type=Path, default=None)
     ap.add_argument("--videos", type=Path, default=ROOT / "dataset/videos")
     ap.add_argument("--imgsz", type=int, default=None, help="override the registry value")
     ap.add_argument("--metric", default="pycocotools", choices=["pycocotools","supervision"],
@@ -43,6 +49,10 @@ def main(argv=None) -> int:
     ap.add_argument("--skip-videos", action="store_true")
     ap.add_argument("--skip-testset", action="store_true")
     args = ap.parse_args(argv)
+    args.data = args.data or default_data()
+    if not args.skip_testset and not args.data.exists():
+        raise SystemExit(f"no test data at {args.data}\n"
+                         f"  run: bash scripts/fetch_assets.sh testset")
 
     spec = resolve(args.model)
     if spec.backend == "rfdetr":

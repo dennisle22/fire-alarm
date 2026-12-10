@@ -8,6 +8,8 @@ dataset/v1_dfire
 dataset/v2_dfire_plus
 dataset/current
 dataset/videos/
+dataset/testset/images/
+dataset/testset/labels/
 !dataset/test_labels/
 dataset/_coco_cache/
 
