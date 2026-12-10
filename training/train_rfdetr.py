@@ -120,6 +120,12 @@ def main(argv=None) -> int:
         return 0
 
     import rfdetr
+    try:                       # training needs the [train] extra, inference does not
+        import pytorch_lightning  # noqa: F401
+    except ImportError:
+        raise SystemExit('RF-DETR training needs extra dependencies:\n'
+                         '  pip install "rfdetr[train,loggers]"\n'
+                         '(plain rfdetr is enough for inference and validation)')
     Cls = getattr(rfdetr, args.variant)
     if args.resolution % 32:
         raise SystemExit(f"resolution {args.resolution} is not divisible by 32")
