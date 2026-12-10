@@ -1,0 +1,13 @@
+{"cls": "fire", "timestamp": 5.0, "wall_time": 1796927944.060381, "confidence": 0.7488872408866882, "frames_to_confirm": 3, "box": [1086.7, 714.7, 1184.5, 774.3]}
+{"cls": "smoke", "timestamp": 6.5, "wall_time": 1796927944.4731798, "confidence": 0.8883079290390015, "frames_to_confirm": 3, "box": [708.9, 151.2, 1474.3, 667.1]}
+{"cls": "smoke", "timestamp": 4.0, "wall_time": 1796927948.766635, "confidence": 0.7682895660400391, "frames_to_confirm": 3, "box": [798.2, 206.1, 1172.9, 505.9]}
+{"cls": "fire", "timestamp": 5.5, "wall_time": 1796927949.1740239, "confidence": 0.6687354445457458, "frames_to_confirm": 3, "box": [703.9, 515.7, 748.6, 609.2]}
+{"cls": "smoke", "timestamp": 12.5, "wall_time": 1796927955.6990411, "confidence": 0.5374590158462524, "frames_to_confirm": 3, "box": [1090.7, 153.0, 1610.3, 651.1]}
+{"cls": "fire", "timestamp": 12.5, "wall_time": 1796927955.699349, "confidence": 0.841888427734375, "frames_to_confirm": 3, "box": [999.7, 628.2, 1204.3, 870.9]}
+{"cls": "fire", "timestamp": 1.0001594387755102, "wall_time": 1796927959.468462, "confidence": 0.8294920921325684, "frames_to_confirm": 3, "box": [442.8, 748.9, 707.4, 1200.1]}
+{"cls": "fire", "timestamp": 31.004942602040817, "wall_time": 1796927968.8951428, "confidence": 0.8832549452781677, "frames_to_confirm": 59, "box": [393.5, 908.9, 835.6, 1243.1]}
+{"cls": "fire", "timestamp": 3.0004318100035983, "wall_time": 1796927979.580265, "confidence": 0.5602595806121826, "frames_to_confirm": 3, "box": [13.5, 770.2, 545.0, 1219.0]}
+{"cls": "fire", "timestamp": 33.00474991003958, "wall_time": 1796927993.470112, "confidence": 0.8713507056236267, "frames_to_confirm": 39, "box": [333.9, 678.8, 832.7, 1200.4]}
+{"cls": "fire", "timestamp": 63.009068010075566, "wall_time": 1796928003.5618849, "confidence": 0.8776012659072876, "frames_to_confirm": 96, "box": [312.0, 894.8, 680.6, 1101.3]}
+{"cls": "fire", "timestamp": 94.014298752662, "wall_time": 1796928049.510293, "confidence": 0.6435025334358215, "frames_to_confirm": 3, "box": [238.7, 473.1, 767.7, 833.3]}
+{"cls": "smoke", "timestamp": 18.503234265734267, "wall_time": 1796928071.217479, "confidence": 0.823657214641571, "frames_to_confirm": 3, "box": [7.5, 1097.9, 672.5, 1480.4]}
