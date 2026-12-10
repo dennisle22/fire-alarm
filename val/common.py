@@ -107,6 +107,21 @@ def _pr_at(preds, targets, conf: float, iou_thr: float = 0.5) -> dict:
     return out
 
 
+def _coco_ap(ev, iou: float | None = None) -> float:
+    """AP at the `max_dets` cap, read from COCOeval's precision table.
+
+    COCOeval.summarize() hard-codes maxDets=100 for its first stat (AP50-95),
+    so with maxDets = [1, 10, 300] that stat comes back as -1. Reading the
+    table directly uses the same cap (the last maxDets entry) for every IoU.
+    """
+    prec = ev.eval["precision"]            # [iou, recall, class, area, maxDets]
+    if iou is not None:
+        prec = prec[[i for i, t in enumerate(ev.params.iouThrs) if abs(t - iou) < 1e-9]]
+    prec = prec[..., 0, -1]                # area "all", the largest maxDets
+    valid = prec[prec > -1]
+    return float(valid.mean()) if valid.size else -1.0
+
+
 def _coco_map(preds, targets, sizes, max_dets: int = 300) -> dict:
     """COCOeval, the reference implementation.
 
@@ -143,17 +158,17 @@ def _coco_map(preds, targets, sizes, max_dets: int = 300) -> dict:
             return {"mAP50": 0.0, "mAP50_95": 0.0, "mAP75": 0.0, "per_class": {}}
         ev = COCOeval(coco, coco.loadRes(dets), "bbox")
         ev.params.maxDets = [1, 10, max_dets]
-        ev.evaluate(); ev.accumulate(); ev.summarize()
-    out = {"mAP50": round(float(ev.stats[1]), 4), "mAP50_95": round(float(ev.stats[0]), 4),
-           "mAP75": round(float(ev.stats[2]), 4), "max_dets": max_dets, "per_class": {}}
+        ev.evaluate(); ev.accumulate()
+    out = {"mAP50": round(_coco_ap(ev, 0.5), 4), "mAP50_95": round(_coco_ap(ev), 4),
+           "mAP75": round(_coco_ap(ev, 0.75), 4), "max_dets": max_dets, "per_class": {}}
     for ci, name in enumerate(CLASSES):
         with contextlib.redirect_stdout(io.StringIO()):
             e2 = COCOeval(coco, coco.loadRes(dets), "bbox")
             e2.params.maxDets = [1, 10, max_dets]
             e2.params.catIds = [ci + 1]
-            e2.evaluate(); e2.accumulate(); e2.summarize()
-        out["per_class"][name] = {"AP50": round(float(e2.stats[1]), 4),
-                                  "AP50_95": round(float(e2.stats[0]), 4)}
+            e2.evaluate(); e2.accumulate()
+        out["per_class"][name] = {"AP50": round(_coco_ap(e2, 0.5), 4),
+                                  "AP50_95": round(_coco_ap(e2), 4)}
     return out
 
 
