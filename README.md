@@ -3,7 +3,6 @@
 Detects fire and smoke in a video file, a camera, or an RTSP stream, and raises
 an alarm only after a detection has held for several consecutive frames.
 
-Report: [`REPORT.md`](REPORT.md) · Sources: [`CITATIONS.md`](CITATIONS.md) ·
 Measured results: [`val/results/COMPARISON.md`](val/results/COMPARISON.md)
 
 ## Install
